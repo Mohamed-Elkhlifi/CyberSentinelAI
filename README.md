@@ -1,159 +1,296 @@
-# CyberSentinel AI
+﻿# CyberSentinel AI
 
-**CyberSentinel AI** is a portfolio project that demonstrates an AI-assisted Security Operations Center (SOC) workflow built with n8n, PostgreSQL, Docker, and Google Gemini.
+**AI-Assisted Security Operations Center (SOC) Automation**
 
-The project automates security-event ingestion, basic correlation for repeated failed logins, alert creation, incident management, and AI-assisted alert analysis. It is a learning and demonstration project, not a production-grade security platform.
+CyberSentinel AI is a cybersecurity portfolio project demonstrating how workflow automation and artificial intelligence can support Security Operations Center (SOC) operations.
+
+Built with **n8n, PostgreSQL, Docker, and Google Gemini**, the platform automates security event ingestion, brute-force detection, alert management, incident tracking, and AI-assisted security analysis.
+
+> **Project purpose:** Educational and portfolio demonstration. This project is not intended to replace an enterprise-grade SIEM or production security platform.
+
+---
 
 ## Architecture
 
-```text
-Security event
-     |
-     v
-01 - SOC Event Ingestion (n8n)
-     |
-     +--> Validate and normalize event
-     |
-     +--> Store event in PostgreSQL
-     |
-     +--> Correlate failed logins by source IP
-     |
-     +--> Detect threshold reached
-              |
-              v
-       Check for existing OPEN alert
-              |
-       New alert only
-              |
-              v
-       Store security alert
-              |
-              v
-03 - SOC AI Alert Analysis (n8n)
-              |
-              v
-       Google Gemini analysis
-              |
-              v
-       Validate AI response
-              |
-              v
-       Store analysis in PostgreSQL
+```mermaid
+flowchart TD
+    A[Security Event] --> B[01 - SOC Event Ingestion]
+    B --> C[Validate and Normalize Event]
+    C --> D[Store Event in n8n Data Table]
+    D --> E[Correlate Failed Logins by Source IP]
+    E --> F{Threshold Reached?}
+    F -->|No| G[No Alert]
+    F -->|Yes| H[Check Existing OPEN Alert]
+    H --> I{Alert Exists?}
+    I -->|Yes| J[Prevent Duplicate]
+    I -->|No| K[Store Security Alert in PostgreSQL]
+    K --> L[03 - SOC AI Alert Analysis]
+    L --> M[Google Gemini]
+    M --> N[Validate Structured AI Response]
+    N --> O[Store AI Analysis in PostgreSQL]
 
-
-02 - SOC Incident Management (n8n)
-     |
-     +--> Validate incident status
-     +--> Update alert status
-     +--> Generate SOC summary
+    P[02 - SOC Incident Management] --> Q[Validate Incident Status]
+    Q --> R[Update Alert Status]
+    Q --> S[Generate SOC Summary]
 ```
+
+### Workflow overview
+
+| Workflow | Responsibility |
+|---|---|
+| 01 - SOC Event Ingestion | Event ingestion, validation, correlation, and alert creation |
+| 02 - SOC Incident Management | Incident status validation and management |
+| 03 - SOC AI Alert Analysis | AI-assisted security alert investigation |
+
+---
+
+## Key Features
+
+- **Security Event Ingestion:** Receive security events through an n8n webhook.
+- **Event Validation:** Validate and normalize incoming security data.
+- **Brute-Force Detection:** Identify repeated failed login attempts.
+- **Event Correlation:** Group failed login events by source IP within a five-minute window.
+- **Alert Deduplication:** Prevent duplicate OPEN alerts for the same detection.
+- **Incident Management:** Manage incident lifecycle statuses.
+- **AI-Assisted Analysis:** Use Google Gemini to analyze security alerts.
+- **Structured AI Output:** Validate and store structured JSON analysis.
+- **Human-in-the-Loop:** Require human review before any response action.
+
+---
 
 ## Workflows
 
 ### 01 - SOC Event Ingestion
 
-- Receives security events through an n8n production webhook.
-- Validates and normalizes incoming event data.
-- Stores events in the `security_events` data table.
-- Correlates failed login events by source IP over a five-minute window.
-- Uses a configurable threshold to identify possible brute-force activity.
-- Creates a `HIGH` security alert when the threshold is reached.
-- Checks for an existing open alert to avoid duplicate alert creation.
-- Calls Workflow 03 for new alerts.
+The first workflow handles incoming security events and detects suspicious authentication activity.
+
+Main operations:
+
+1. Receive security events through an n8n production webhook.
+2. Validate and normalize incoming data.
+3. Store events in the n8n Data Table `security_events`.
+4. Correlate failed login attempts by source IP.
+5. Evaluate the configured detection threshold over five minutes.
+6. Generate a HIGH-severity alert when the threshold is reached.
+7. Check for an existing OPEN alert to avoid duplicates.
+8. Store new alerts in PostgreSQL.
+9. Trigger Workflow 03 for AI-assisted analysis.
 
 ### 02 - SOC Incident Management
 
-- Accepts an alert ID and a requested incident status.
-- Validates supported statuses (`OPEN`, `INVESTIGATING`, `RESOLVED`).
-- Updates the alert status in PostgreSQL.
-- Generates a SOC summary of stored alerts.
+The second workflow manages the incident lifecycle.
+
+Main operations:
+
+- Accept an alert ID and requested incident status.
+- Validate supported statuses:
+  - `OPEN`
+  - `INVESTIGATING`
+  - `RESOLVED`
+- Reject unsupported status values.
+- Update the corresponding alert in PostgreSQL.
+- Generate a SOC summary of stored alerts.
 
 ### 03 - SOC AI Alert Analysis
 
-- Receives a newly created alert from Workflow 01.
-- Validates the alert input.
-- Sends alert context to Google Gemini.
-- Parses and validates the structured AI response.
-- Stores the analysis in PostgreSQL, linked to the original alert.
-- Keeps human review required; it does not automatically execute response actions.
+The third workflow provides AI-assisted analysis of newly created security alerts.
 
-## Technology stack
+Main operations:
 
-- **n8n** - workflow automation and orchestration
-- **PostgreSQL** - security alerts and AI-analysis storage
-- **Docker / Docker Compose** - local service deployment
-- **Google Gemini** - AI-assisted alert analysis
-- **PowerShell** - webhook test-event generation
+1. Receive alert information from Workflow 01.
+2. Validate the alert input.
+3. Prepare the alert context.
+4. Send the context to Google Gemini.
+5. Parse and validate the structured AI response.
+6. Store the analysis in PostgreSQL, linked to the original alert.
 
-## Repository structure
+The AI analysis includes:
+
+- Risk assessment
+- Explanation
+- Possible cause
+- Recommended actions
+- Confidence score
+- Human review requirement
+
+**Important:** AI recommendations do not automatically execute security response actions. Human review remains required.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| n8n | Workflow automation and orchestration |
+| PostgreSQL | Security alert and AI analysis storage |
+| Docker | Containerized infrastructure |
+| Docker Compose | Service configuration and deployment |
+| Google Gemini | AI-assisted alert analysis |
+| PowerShell | Security event generation and webhook testing |
+| Git / GitHub | Version control and project hosting |
+
+---
+
+## Repository Structure
 
 ```text
 CyberSentinelAI/
-├── docs/
-│   ├── Workflow-01-Technical-Documentation.md
-│   ├── Workflow-02-Incident-Management-Documentation.md
-│   └── Workflow-03-AI-Alert-Analysis-Documentation.md
-├── workflows/
-│   ├── (sanitized n8n workflow JSON exports)
-├── reports/
-│   └── (test evidence and project reports)
-├── compose.yml
-├── .gitignore
-└── README.md
+â”‚
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ Workflow-01-Technical-Documentation.md
+â”‚   â”œâ”€â”€ Workflow-02-Incident-Management-Documentation.md
+â”‚   â””â”€â”€ Workflow-03-AI-Alert-Analysis-Documentation.md
+â”‚
+â”œâ”€â”€ workflows/
+â”‚   â”œâ”€â”€ 01-SOC-Event-Ingestion.json
+â”‚   â”œâ”€â”€ 02-SOC-Incident-Management.json
+â”‚   â””â”€â”€ 03-SOC-AI-Alert-Analysis.json
+â”‚
+â”œâ”€â”€ compose.yml
+â”œâ”€â”€ .gitignore
+â””â”€â”€ README.md
 ```
 
-## Local environment
+---
 
-The project was developed on Windows using Docker Desktop, n8n, and PostgreSQL.
+## Local Environment and Installation
 
-The local n8n editor is available at:
+### Prerequisites
+
+- Windows, Linux, or macOS
+- Docker Desktop or Docker Engine
+- Docker Compose
+- Git
+- A Google Gemini API credential configured in n8n
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Mohamed-Elkhlifi/CyberSentinelAI.git
+cd CyberSentinelAI
+```
+
+### 2. Configure environment variables
+
+Create a local `.env` file in the project root.
+
+Configure the variables required by `compose.yml`:
+
+```env
+POSTGRES_USER=your_database_user
+POSTGRES_PASSWORD=your_database_password
+POSTGRES_DB=your_database_name
+N8N_ENCRYPTION_KEY=your_secure_encryption_key
+```
+
+Use strong local credentials and keep this file private.
+
+### 3. Start the services
+
+```bash
+docker compose up -d
+```
+
+### 4. Access n8n
+
+Open:
 
 ```text
 http://localhost:5678
 ```
 
-The production webhook used for local testing is:
+Import the three workflow JSON files from the `workflows/` directory.
 
-```text
-http://localhost:5678/webhook/soc/events
-```
+Configure the required credentials and verify the PostgreSQL connection before executing the workflows.
 
-Do not expose this local development endpoint publicly without appropriate authentication, network controls, and security review.
+> The workflow exports are provided as project templates. Local credentials and environment-specific settings must be configured separately.
 
-## Validation and test evidence
+---
 
-The project was tested end-to-end with failed-login events.
+## Validation and Test Evidence
 
-A confirmed test case used source IP `192.168.1.110`:
+The project was tested using generated failed-login events.
 
-- Five failed login events were correlated within the configured five-minute window.
-- The brute-force detection condition evaluated to `true`.
-- An existing open alert was found (`alert_exists: true`) during the duplicate-check test.
-- A separate integrated test confirmed that Workflow 03 invoked Gemini and saved a completed analysis in PostgreSQL for alert ID `15`.
-- The AI analysis included a human-review requirement.
+### Confirmed test scenario
 
-See the `docs/` directory for workflow-level technical documentation. Test values are demonstration data, not evidence of a real attack.
+A demonstration test used the source IP `192.168.1.110`.
 
-## Security notes
+| Test | Expected / Observed Result |
+|---|---|
+| Five failed logins within five minutes | Threshold reached |
+| Brute-force detection | `true` |
+| Existing OPEN alert check | `alert_exists: true` |
+| AI analysis invocation | Successful |
+| Gemini structured analysis | Successfully processed |
+| PostgreSQL analysis storage | `COMPLETED` |
+| Human review requirement | `true` |
 
-**Never commit secrets to GitHub.**
+An integrated test also confirmed that Workflow 03 generated and stored an AI analysis linked to alert ID `15`.
 
-Before pushing this repository:
+These tests use synthetic demonstration data and do not represent a real security incident.
 
-1. Keep `.env` out of Git.
-2. Do not commit API keys, passwords, tokens, private keys, or database credentials.
-3. Review exported n8n JSON files for credential data and sensitive values before committing.
-4. Use placeholders in example configuration files.
-5. Do not publish real security logs, personal data, or sensitive infrastructure details.
+For detailed technical information, see the documentation in the `docs/` directory.
 
-The `.gitignore` file excludes common secret and local-environment files, but it does not replace a manual review before publishing.
+---
 
-## Project status
+## Security Considerations
 
-The three workflows have been created. Workflow 01 and Workflow 03 are published in the local n8n instance. End-to-end alert ingestion and AI analysis, brute-force threshold detection, and duplicate-alert checking have been tested.
+Security is an important part of this project.
 
-This repository is intended as a technical portfolio and educational demonstration. Review and adapt all configurations before using the design in a real environment.
+- Never commit `.env` files or credentials to GitHub.
+- Store Google Gemini API credentials in n8n credentials.
+- Do not hardcode API keys, passwords, or tokens in workflows.
+- Review exported workflow JSON files before publishing.
+- Avoid publishing real security logs, personal information, or sensitive infrastructure details.
+- Use appropriate authentication and network controls before exposing any service publicly.
+- Require human review before executing security response actions.
+
+The `.gitignore` file excludes common secret and local-environment files. However, manual security review remains necessary.
+
+---
+
+## Project Status
+
+**Current implementation:**
+
+- [x] Docker and PostgreSQL environment configured.
+- [x] Workflow 01 - SOC Event Ingestion.
+- [x] Workflow 02 - SOC Incident Management.
+- [x] Workflow 03 - SOC AI Alert Analysis.
+- [x] Brute-force detection testing.
+- [x] Duplicate alert detection testing.
+- [x] Gemini integration.
+- [x] AI analysis storage in PostgreSQL.
+- [x] Technical documentation.
+- [x] GitHub repository publication.
+
+The project demonstrates an end-to-end SOC automation scenario combining event processing, detection logic, incident management, and AI-assisted analysis.
+
+---
+
+## Future Improvements
+
+Potential extensions include:
+
+- Add a security monitoring dashboard.
+- Integrate additional security event sources.
+- Add more detection rules and correlation scenarios.
+- Improve alert prioritization.
+- Introduce automated reporting.
+- Add more comprehensive integration tests.
+
+---
+
+## Author
+
+**Mohamed El Khlifi**
+
+Cybersecurity | IT Engineering | Workflow Automation | Artificial Intelligence
+
+GitHub: [Mohamed-Elkhlifi](https://github.com/Mohamed-Elkhlifi)
+
+---
 
 ## License
 
-No license has been selected yet. Unless a license is added, all rights are reserved by the repository owner by default.
+No license has been selected yet. All rights are reserved by the repository owner unless a license is added.
