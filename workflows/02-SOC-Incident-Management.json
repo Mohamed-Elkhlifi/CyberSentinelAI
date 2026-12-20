@@ -1,0 +1,247 @@
+{
+  "name": "02 – SOC Incident Management",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "59eb914c-a4ef-4ab4-b610-630e10c53160",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    id,\n    alert_name,\n    source_ip,\n    severity,\n    status\nFROM public.security_alerts\nWHERE status = 'OPEN'\nORDER BY id ASC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -256,
+        144
+      ],
+      "id": "6ec1db70-2a3d-4767-8c9b-ee5bd4e32eb0",
+      "name": "Retrieve Security Alerts",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE public.security_alerts\nSET status = '{{ $json.new_status }}'\nWHERE id = {{ $json.incident_id }}\nRETURNING id, alert_name, severity, source_ip, status, created_at;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        384,
+        -224
+      ],
+      "id": "4788648d-b4c9-45fe-a504-c4ec7267f202",
+      "name": "Update Incident Status",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9eacbcdd-768c-4ba4-8605-92d3d96504a8",
+              "name": "incident_id",
+              "value": 11,
+              "type": "number"
+            },
+            {
+              "id": "e257ec2f-8478-4319-8e8a-5fa0c1a87e19",
+              "name": "new_status",
+              "value": "CLOSED123",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -272,
+        -208
+      ],
+      "id": "af1e056b-a7f1-4a4d-9a6e-974c9e78cc51",
+      "name": "Incident Input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "58442771-d814-4737-8c4e-45c6859506de",
+              "leftValue": "={{ [\"OPEN\", \"INVESTIGATING\", \"RESOLVED\"].includes($json.new_status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        0,
+        -208
+      ],
+      "id": "d7d77685-b1f2-4489-a60c-76bce98b2d77",
+      "name": "Validate Incident Status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "773ce899-52df-4556-aefe-1a89a6c1cdb4",
+              "name": "validation_status",
+              "value": "REJECTED",
+              "type": "string"
+            },
+            {
+              "id": "8a652b54-43c0-4de3-b4c1-db25c8e66ec9",
+              "name": "error_type",
+              "value": "INVALID_STATUS",
+              "type": "string"
+            },
+            {
+              "id": "d8a6b36a-3d9e-4492-affe-99db02f5321f",
+              "name": "error_message",
+              "value": "Invalid incident status",
+              "type": "string"
+            },
+            {
+              "id": "44be32f0-420a-4182-a29e-50907c62eef5",
+              "name": "received_status",
+              "value": "={{ $json.new_status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        176,
+        -80
+      ],
+      "id": "2f5c238f-003b-46d4-bdbb-cedd4f2080b9",
+      "name": "Build Validation Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst alerts = $input.all().map(item => item.json);\n\n// Compter les alertes par adresse IP\nconst ipCounts = {};\n\nfor (const alert of alerts) {\n    const ip = alert.source_ip || \"UNKNOWN\";\n    ipCounts[ip] = (ipCounts[ip] || 0) + 1;\n}\n\n// Trier les IP par nombre d'alertes\nconst topIPs = Object.entries(ipCounts)\n    .sort((a, b) => b[1] - a[1])\n    .map(([ip, count]) => ({\n        source_ip: ip,\n        alert_count: count\n    }));\n\n// Compter les sévérités\nconst severityCounts = {\n    HIGH: alerts.filter(a => a.severity === \"HIGH\").length,\n    MEDIUM: alerts.filter(a => a.severity === \"MEDIUM\").length,\n    LOW: alerts.filter(a => a.severity === \"LOW\").length\n};\n\nreturn [{\n    json: {\n        total_open_alerts: alerts.length,\n        severity_summary: severityCounts,\n        top_suspicious_ips: topIPs,\n        most_suspicious_ip: topIPs[0]?.source_ip ?? null,\n        generated_at: new Date().toISOString()\n    }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        144
+      ],
+      "id": "6ba59670-0b43-45d2-9bc9-08d2948a76c9",
+      "name": "Generate SOC Summary"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Security Alerts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Incident Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incident Input": {
+      "main": [
+        [
+          {
+            "node": "Validate Incident Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Incident Status": {
+      "main": [
+        [
+          {
+            "node": "Update Incident Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Validation Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Security Alerts": {
+      "main": [
+        [
+          {
+            "node": "Generate SOC Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e5869927-3ccf-4ac6-bc1a-8943b8a7853e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1fc0c6c56a2f13b3478a74e84b9ce5ceed733e5451e48c476783e652f4a14b4e"
+  },
+  "nodeGroups": [],
+  "id": "mobfLZW40RYhQmBA",
+  "tags": []
+}

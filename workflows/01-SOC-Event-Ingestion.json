@@ -1,0 +1,1057 @@
+{
+  "name": "01 - SOC Event Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soc/events",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95847181-3bde-4f6a-aa71-3fdbf4331648",
+      "name": "Webhook",
+      "webhookId": "fdd73bf9-52da-4c88-88b7-6b51460ba7bb"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5ad8f681-cc25-4e77-8e43-b4b63f573fa2",
+              "leftValue": "={{ $json.body.event_type }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "452898ae-4ca3-471e-9a40-42a9d0b3ff7b",
+              "leftValue": "={{ $json.body.source_ip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f997c649-2366-42ea-abdf-dac993e4cfb3",
+              "leftValue": "={{ $json.body.username }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c752a2e0-cd52-49f3-94e7-147343e5bd78",
+              "leftValue": "={{ $json.body.attempts }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c6504fa0-0d13-4d11-ad44-7159ea5fc41e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c4353d64-3f42-4720-bd2d-e933ea9571cb",
+              "name": "event_type",
+              "value": "={{ $json.body.event_type }}",
+              "type": "string"
+            },
+            {
+              "id": "fb031401-6a82-4e25-892d-9aed2dfd921d",
+              "name": "source_ip",
+              "value": "={{ $json.body.source_ip }}",
+              "type": "string"
+            },
+            {
+              "id": "27867dcb-0759-4cc5-bb9b-5667b9d75615",
+              "name": "username",
+              "value": "={{ $json.body.username }}",
+              "type": "string"
+            },
+            {
+              "id": "056fd4e4-be5e-499d-ba1c-9fa9631e9ba8",
+              "name": "attempts",
+              "value": "={{ $json.body.attempts }}",
+              "type": "number"
+            },
+            {
+              "id": "1442b689-db88-4e56-b4d7-a8d56175c2ba",
+              "name": "status",
+              "value": "={{ $json.body.status }}",
+              "type": "string"
+            },
+            {
+              "id": "cc8e6c0b-9f23-4cf6-befc-992605c2056e",
+              "name": "timestamp",
+              "value": "={{ $json.body.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -64
+      ],
+      "id": "5ee43c83-77eb-49cf-8182-b62486ff2e6a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bf03b2a8-177e-44ab-bf98-c27af8e32b12",
+              "leftValue": "={{ $json.event_type }}",
+              "rightValue": "failed_login",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "108f8010-55e3-477b-9fd3-a5c094470ce1",
+              "leftValue": "={{ $json.attempts }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2688,
+        -64
+      ],
+      "id": "38facfbf-e5ae-4741-bfdd-5e63e5d1a27d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "04052c99-2301-4687-9bee-98c36d925856",
+              "name": "alert_name",
+              "value": "Multiple Failed Login Attempts",
+              "type": "string"
+            },
+            {
+              "id": "eb5b9e93-3032-463d-83af-967929650d30",
+              "name": "severity",
+              "value": "HIGH",
+              "type": "string"
+            },
+            {
+              "id": "6d349564-d46c-41fb-b558-a86990d4584a",
+              "name": "source_ip",
+              "value": "={{ $json.source_ip }}",
+              "type": "string"
+            },
+            {
+              "id": "4f6416c9-c026-4747-96cf-718d0d34f3b3",
+              "name": "username",
+              "value": "={{ $json.username }}",
+              "type": "string"
+            },
+            {
+              "id": "5db80745-16f9-4824-905e-e03d38ccf15e",
+              "name": "attempts",
+              "value": "={{ $json.attempts }}",
+              "type": "number"
+            },
+            {
+              "id": "2632b287-7add-41f1-9dab-97048b45bdd9",
+              "name": "description",
+              "value": "Suspicious login activity detected",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2896,
+        -176
+      ],
+      "id": "a014479a-3386-4ae4-87ea-e7b0181b650e",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bc602919-5d05-4e33-b819-a6749b9a957d",
+              "name": "validation_status",
+              "value": "REJECTED",
+              "type": "string"
+            },
+            {
+              "id": "bf07376f-490a-4009-a594-57718d5cc34f",
+              "name": "severity",
+              "value": "LOW",
+              "type": "string"
+            },
+            {
+              "id": "1be405c1-2282-4082-8271-bdc07133bd81",
+              "name": "error_type",
+              "value": "INVALID_EVENT",
+              "type": "string"
+            },
+            {
+              "id": "3902e9b7-4287-48e6-9fc6-64839ff5b9d8",
+              "name": "error_message",
+              "value": "Event failed data validation",
+              "type": "string"
+            },
+            {
+              "id": "eb0a29db-32ee-4046-a655-ab2ec80e88e1",
+              "name": "=received_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "6f4e2f62-6e44-4152-b4ef-a3fd3be58a62",
+      "name": "Build Validation Error"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "3x8WzPaPXh0qGpbr",
+          "mode": "list",
+          "cachedResultName": "security_events",
+          "cachedResultUrl": "/projects/pIbPOVzqMZWwS7NH/datatables/3x8WzPaPXh0qGpbr"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_type": "={{ $json.event_type }}",
+            "source_ip": "={{ $json.source_ip }}",
+            "username": "={{ $json.username }}",
+            "status": "={{ $json.status }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "attempts": "={{ $json.attempts }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source_ip",
+              "displayName": "source_ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "26fffb7c-535f-4b28-86e7-372f906c5075",
+      "name": "security_events"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "3x8WzPaPXh0qGpbr",
+          "mode": "list",
+          "cachedResultName": "security_events",
+          "cachedResultUrl": "/projects/pIbPOVzqMZWwS7NH/datatables/3x8WzPaPXh0qGpbr"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "event_type",
+              "keyValue": "failed_login"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "f7fffd4e-49bc-4e8c-bac5-afac24ed503e",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.all().map(item => item.json);\n\nconst now = Date.now();\nconst windowMs = 5 * 60 * 1000;\nconst threshold = 5;\n\nconst sourceIP = $('Edit Fields').first().json.source_ip;\n\nconst recentEvents = events.filter(event => {\n    const eventTime = new Date(event.createdAt).getTime();\n\n    return (\n        event.source_ip === sourceIP &&\n        event.event_type === \"failed_login\" &&\n        event.status === \"failed\" &&\n        Number.isFinite(eventTime) &&\n        eventTime <= now &&\n        now - eventTime <= windowMs\n    );\n});\n\nconst totalEvents = recentEvents.length;\n\nreturn [{\n    json: {\n        event_type: \"failed_login\",\n        source_ip: sourceIP,\n        window_minutes: 5,\n        total_failed_logins: totalEvents,\n        threshold,\n        brute_force_detected: totalEvents >= threshold\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -64
+      ],
+      "id": "e6aaca49-e69c-4ace-8d01-0443c6a5a8dd",
+      "name": "Correlation Engine"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "877faee9-548f-499b-b24c-c0c62b763c17",
+              "leftValue": "={{ $json.brute_force_detected }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "47e93f29-2491-4416-90c3-4e367380138c",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1344,
+        -64
+      ],
+      "id": "175956a5-2048-4a1f-81d6-d73c588b0277",
+      "name": "IF – Brute Force Detected"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5607e8c2-e058-4930-ac47-2b9918634122",
+              "name": "alert_name",
+              "value": "Brute Force Attack Detected",
+              "type": "string"
+            },
+            {
+              "id": "5afd6fe2-0f95-4c0d-8c38-89cb62a8d7bc",
+              "name": "severity",
+              "value": "HIGH",
+              "type": "string"
+            },
+            {
+              "id": "fe0ea9f8-cf32-411a-98f0-ca100e1573d5",
+              "name": "event_type",
+              "value": "={{ $json.event_type }}",
+              "type": "string"
+            },
+            {
+              "id": "8c56f181-4be6-475f-a6c1-2150d2b1b8b1",
+              "name": "source_ip",
+              "value": "={{ $json.source_ip }}",
+              "type": "string"
+            },
+            {
+              "id": "b445b50d-7f37-46ba-be9a-b4433dff0d80",
+              "name": "total_failed_logins",
+              "value": "={{ $json.total_failed_logins }}",
+              "type": "number"
+            },
+            {
+              "id": "f955aa95-b7ba-40b0-ab62-348e0513ed07",
+              "name": "threshold",
+              "value": "={{ $json.threshold }}",
+              "type": "number"
+            },
+            {
+              "id": "34a4c6d5-8349-433a-9446-f7bf7feafd65",
+              "name": "window_minutes",
+              "value": "={{ $json.window_minutes }}",
+              "type": "number"
+            },
+            {
+              "id": "bd05e903-262e-48b1-a10f-977003bf70be",
+              "name": "description",
+              "value": "Multiple failed login attempts detected from the same IP address",
+              "type": "string"
+            },
+            {
+              "id": "70542335-d552-49e3-856c-d905cd828fb6",
+              "name": "status",
+              "value": "OPEN",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        -64
+      ],
+      "id": "a0fdaa30-279f-4d47-975b-2026028e8fb1",
+      "name": "Build Security Alert"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "security_alerts",
+          "mode": "list",
+          "cachedResultName": "security_alerts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "alert_name": "={{ $json.alert_name }}",
+            "severity": "={{ $json.severity }}",
+            "event_type": "={{ $json.event_type }}",
+            "source_ip": "={{ $json.source_ip }}",
+            "total_failed_logins": "={{ $json.total_failed_logins }}",
+            "threshold": "={{ $json.threshold }}",
+            "window_minutes": "={{ $json.window_minutes }}",
+            "description": "={{ $json.description }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "alert_name",
+              "displayName": "alert_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_ip",
+              "displayName": "source_ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_failed_logins",
+              "displayName": "total_failed_logins",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "threshold",
+              "displayName": "threshold",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "window_minutes",
+              "displayName": "window_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2240,
+        -64
+      ],
+      "id": "60732651-f58b-4a42-81a0-8e5756e0ada1",
+      "name": "Store Security Alert",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE IF NOT EXISTS public.security_alerts (\n    id BIGSERIAL PRIMARY KEY,\n    alert_name VARCHAR(255) NOT NULL,\n    severity VARCHAR(50) NOT NULL,\n    event_type VARCHAR(100),\n    source_ip VARCHAR(45),\n    total_failed_logins INTEGER,\n    threshold INTEGER,\n    window_minutes INTEGER,\n    description TEXT,\n    status VARCHAR(50) DEFAULT 'OPEN',\n    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1280,
+        192
+      ],
+      "id": "29f72587-a045-4862-b4be-87d3cb78c8b4",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    EXISTS (\n        SELECT 1\n        FROM public.security_alerts\n        WHERE source_ip = '{{ $json.source_ip }}'\n          AND event_type = '{{ $json.event_type }}'\n          AND status = 'OPEN'\n    ) AS alert_exists,\n\n    '{{ $json.alert_name }}' AS alert_name,\n    '{{ $json.severity }}' AS severity,\n    '{{ $json.event_type }}' AS event_type,\n    '{{ $json.source_ip }}' AS source_ip,\n    {{ $json.total_failed_logins }} AS total_failed_logins,\n    {{ $json.threshold }} AS threshold,\n    {{ $json.window_minutes }} AS window_minutes,\n    '{{ $json.description }}' AS description,\n    '{{ $json.status }}' AS status;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1792,
+        -64
+      ],
+      "id": "06d7f284-bc57-4da1-8312-5796a7b44de3",
+      "name": "Check Existing Open Alert",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "65f8b941-9943-446d-a33d-93c88f43174b",
+              "leftValue": "={{ $json.alert_exists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        -64
+      ],
+      "id": "a2091af4-9f70-426d-86a6-3b188ef35236",
+      "name": "IF - Alert Already Exists"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Y9jAS9bb0syCnf7P",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Y9jAS9bb0syCnf7P",
+          "cachedResultName": "03 – SOC AI Alert Analysis"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "alert_name": "={{ $('Build Security Alert').first().json.alert_name }}",
+            "severity": "={{ $('Build Security Alert').first().json.severity }}",
+            "event_type": "={{ $('Build Security Alert').first().json.event_type }}",
+            "source_ip": "={{ $('Build Security Alert').first().json.source_ip }}",
+            "total_failed_logins": "={{ $('Build Security Alert').first().json.total_failed_logins }}",
+            "threshold": "={{ $('Build Security Alert').first().json.threshold }}",
+            "window_minutes": "={{ $('Build Security Alert').first().json.window_minutes }}",
+            "description": "={{ $('Build Security Alert').first().json.description }}",
+            "status": "={{ $('Build Security Alert').first().json.status }}",
+            "alert_id": "={{ $json.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "alert_name",
+              "displayName": "alert_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "source_ip",
+              "displayName": "source_ip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "total_failed_logins",
+              "displayName": "total_failed_logins",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "threshold",
+              "displayName": "threshold",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "window_minutes",
+              "displayName": "window_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "alert_id",
+              "displayName": "alert_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2464,
+        -64
+      ],
+      "id": "815b4c9e-cccc-4031-a1e5-aabd4b7c3899",
+      "name": "Execute Workflow 03"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Validation Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "security_events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "security_events": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Correlation Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correlation Engine": {
+      "main": [
+        [
+          {
+            "node": "IF – Brute Force Detected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF – Brute Force Detected": {
+      "main": [
+        [
+          {
+            "node": "Build Security Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Security Alert": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Open Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Security Alert": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow 03",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Open Alert": {
+      "main": [
+        [
+          {
+            "node": "IF - Alert Already Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Alert Already Exists": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Store Security Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow 03": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "816c4154-0930-44d0-92e1-685355dcc685",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1fc0c6c56a2f13b3478a74e84b9ce5ceed733e5451e48c476783e652f4a14b4e"
+  },
+  "nodeGroups": [],
+  "id": "8JWvPpmW09INmLqT",
+  "tags": []
+}

@@ -1,0 +1,407 @@
+{
+  "name": "03 – SOC AI Alert Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "alert_name"
+            },
+            {
+              "name": "severity"
+            },
+            {
+              "name": "event_type"
+            },
+            {
+              "name": "source_ip"
+            },
+            {
+              "name": "total_failed_logins",
+              "type": "number"
+            },
+            {
+              "name": "threshold",
+              "type": "number"
+            },
+            {
+              "name": "window_minutes",
+              "type": "number"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "status"
+            },
+            {
+              "name": "alert_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        0
+      ],
+      "id": "f8ff6992-4cdb-46da-b661-a8f5efb7d7e7",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "464271cc-c200-4ce9-a0a7-73a6ad92ccde",
+              "leftValue": "={{ $json.alert_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "50c5533f-2a1d-4282-b69f-0649ef6a01a4",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "0e60f9b4-878b-4e7f-ad8a-715decb42278",
+              "leftValue": "={{ $json.source_ip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f6035b3d-d2f3-4186-aa38-30fc44aaabba",
+              "leftValue": "={{ $json.event_type }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "953d11ec-7369-4176-975c-bacc2d0c8df3",
+              "leftValue": "={{ $json.total_failed_logins }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "ae697e72-d716-4312-a899-46349531479f",
+              "leftValue": "={{ $json.threshold }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "957992e2-44fa-4bc6-aeb5-c4d7d0688cda",
+              "leftValue": "={{ $json.window_minutes }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "076a5080-2530-4fb5-b595-8bd7be798f7f",
+      "name": "Validate Alert Input"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58a23770-ddaf-4e26-bd77-f9a8f0b910cf",
+              "name": "=alert_name",
+              "value": "={{ $json.alert_name }}",
+              "type": "string"
+            },
+            {
+              "id": "cdb7c210-0a8f-4542-a00c-88ce630e939d",
+              "name": "=severity",
+              "value": "={{ $json.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "7382a06f-1a65-471a-9d77-ea84c284a2e8",
+              "name": "=event_type",
+              "value": "={{ $json.event_type }}",
+              "type": "string"
+            },
+            {
+              "id": "f7922159-08df-458e-b75a-f7c83d3f421a",
+              "name": "=source_ip",
+              "value": "={{ $json.source_ip }}",
+              "type": "string"
+            },
+            {
+              "id": "6b403020-b3ff-410b-a8a5-259a0e98fc6d",
+              "name": "=total_failed_logins",
+              "value": "={{ $json.total_failed_logins }}",
+              "type": "number"
+            },
+            {
+              "id": "5fcb1b57-fea4-4c48-845f-dd2213f30007",
+              "name": "=threshold",
+              "value": "={{ $json.threshold }}",
+              "type": "number"
+            },
+            {
+              "id": "07ad827e-ff78-4566-a07b-2ec838965555",
+              "name": "=window_minutes",
+              "value": "={{ $json.window_minutes }}",
+              "type": "number"
+            },
+            {
+              "id": "0c2f3891-7b79-42e5-9fa0-08b0a08c7329",
+              "name": "=description",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "0b7460d3-ea14-4b76-86c8-dad49d2aed66",
+              "name": "=status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "0dfb0999-b720-4b24-b130-58d2d9b0fd2e",
+              "name": "alert_id",
+              "value": "={{ $json.alert_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -192,
+        -128
+      ],
+      "id": "e0c7b823-e47f-4cef-a2d9-4a1ca664dac2",
+      "name": "Prepare AI Context"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an experienced SOC Analyst working for CyberSentinel AI.\n\nAnalyze the following security alert:\n\nAlert name: {{ $json.alert_name }}\nSeverity: {{ $json.severity }}\nEvent type: {{ $json.event_type }}\nSource IP: {{ $json.source_ip }}\nFailed login attempts: {{ $json.total_failed_logins }}\nDetection threshold: {{ $json.threshold }}\nTime window: {{ $json.window_minutes }} minutes\nDescription: {{ $json.description }}\nStatus: {{ $json.status }}\n\nYour tasks:\n1. Assess the security risk.\n2. Explain why this alert is suspicious.\n3. Identify possible causes without making unsupported assumptions.\n4. Recommend practical investigation steps.\n5. Do not execute any security action.\n6. Require human approval before any response action.\n\nReturn ONLY valid JSON using this structure:\n\n{\n  \"risk_assessment\": \"HIGH\",\n  \"explanation\": \"Explanation of the alert\",\n  \"possible_cause\": \"Possible cause\",\n  \"recommended_actions\": [\n    \"Review authentication logs\",\n    \"Investigate the source IP\",\n    \"Check for successful logins\"\n  ],\n  \"confidence\": 0.95,\n  \"human_review_required\": true\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        -128
+      ],
+      "id": "8537e36a-1501-46bf-9473-21d3a09d376d",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y2F7GqMPE33dxpBj",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst response = $input.first().json;\n\n// Retrieve original alert data\nconst alert = $('Prepare AI Context').first().json;\n\n// Extract Gemini response\nconst text = response.content.parts[0].text;\nconst analysis = JSON.parse(text);\n\n// Validate AI output\nif (\n  !analysis.risk_assessment ||\n  !analysis.explanation ||\n  !Array.isArray(analysis.recommended_actions) ||\n  typeof analysis.confidence !== \"number\" ||\n  typeof analysis.human_review_required !== \"boolean\"\n) {\n  throw new Error(\"Invalid AI analysis format\");\n}\n\nreturn [{\n  json: {\n    alert_id: alert.alert_id,\n    risk_assessment: analysis.risk_assessment,\n    explanation: analysis.explanation,\n    possible_cause: analysis.possible_cause,\n    recommended_actions: analysis.recommended_actions,\n    confidence: analysis.confidence,\n    human_review_required: analysis.human_review_required,\n    analyzed_by: \"Gemini 3 Flash Preview\",\n    analysis_status: \"COMPLETED\"\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -128
+      ],
+      "id": "ccf706d5-c518-4efa-a55a-cf487ca04b5c",
+      "name": "Code – Parse & Validate AI Analysis"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE IF NOT EXISTS public.ai_alert_analyses (\n    id BIGSERIAL PRIMARY KEY,\n    alert_id BIGINT NOT NULL REFERENCES public.security_alerts(id),\n    risk_assessment TEXT NOT NULL,\n    explanation TEXT NOT NULL,\n    possible_cause TEXT,\n    recommended_actions JSONB NOT NULL,\n    confidence NUMERIC(4,3),\n    human_review_required BOOLEAN NOT NULL DEFAULT TRUE,\n    analyzed_by TEXT NOT NULL,\n    analysis_status TEXT NOT NULL,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        832,
+        -128
+      ],
+      "id": "e8d669a2-61e4-4926-b918-ae1e139c6018",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO public.ai_alert_analyses (\n    alert_id,\n    risk_assessment,\n    explanation,\n    possible_cause,\n    recommended_actions,\n    confidence,\n    human_review_required,\n    analyzed_by,\n    analysis_status\n)\nVALUES (\n    $1,\n    $2,\n    $3,\n    $4,\n    $5::jsonb,\n    $6,\n    $7,\n    $8,\n    $9\n)\nRETURNING *;",
+        "options": {
+          "queryReplacement": "={{\n[\n  $json.alert_id,\n  $json.risk_assessment,\n  $json.explanation,\n  $json.possible_cause,\n  JSON.stringify($json.recommended_actions),\n  $json.confidence,\n  $json.human_review_required,\n  $json.analyzed_by,\n  $json.analysis_status\n]\n}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        640,
+        -288
+      ],
+      "id": "f3834407-e467-401e-8719-97202a2f83fd",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "postgres": {
+          "id": "KwMP1A0fkMpeq4zc",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "alert_id": "12",
+          "alert_name": "Brute Force Attack Detected",
+          "severity": "HIGH",
+          "event_type": "failed_login",
+          "source_ip": "192.168.1.90",
+          "total_failed_logins": 10,
+          "threshold": 5,
+          "window_minutes": 5,
+          "description": "Multiple failed login attempts detected",
+          "status": "OPEN"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Alert Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Alert Input": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Context": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code – Parse & Validate AI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Parse & Validate AI Analysis": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a4bc6fc9-21b4-4b0a-808e-eb21f47711db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1fc0c6c56a2f13b3478a74e84b9ce5ceed733e5451e48c476783e652f4a14b4e"
+  },
+  "nodeGroups": [],
+  "id": "Y9jAS9bb0syCnf7P",
+  "tags": []
+}
