@@ -131,6 +131,14 @@ The AI analysis includes:
 
 ---
 
+# CyberSentinel AI
+
+**AI-Assisted Security Operations Center (SOC) Automation Platform**
+
+CyberSentinel AI is an educational cybersecurity project designed to demonstrate how security event ingestion, brute-force detection, incident management, AI-assisted alert analysis, and real-time notifications can be integrated into an automated SOC workflow.
+
+The platform uses n8n for workflow orchestration, PostgreSQL for data persistence, Google Gemini for AI-assisted analysis, and Telegram for SOC alert notifications.
+
 ## Repository Structure
 
 ```text
@@ -150,6 +158,32 @@ CyberSentinelAI/
 |-- .gitignore
 |-- README.md
 ```
+
+---
+
+## Architecture Overview
+
+The project is organized into three independent workflows:
+
+1. **SOC Event Ingestion:** Receives security events, validates incoming data, stores events, and detects suspicious login activity.
+2. **SOC Incident Management:** Handles incident status updates, including investigation and resolution.
+3. **AI Alert Analysis:** Uses Google Gemini to analyze detected alerts, stores the analysis in PostgreSQL, and sends notifications through Telegram.
+
+The workflows work together to demonstrate an end-to-end SOC automation process.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| n8n | Workflow automation and orchestration |
+| Docker | Containerized environment |
+| PostgreSQL | Database and analysis persistence |
+| Google Gemini | AI-assisted security alert analysis |
+| Telegram Bot API | Real-time SOC notifications |
+| Git & GitHub | Version control and project hosting |
+
 ---
 
 ## Local Environment and Installation
@@ -160,7 +194,9 @@ CyberSentinelAI/
 - Docker Desktop or Docker Engine
 - Docker Compose
 - Git
-- A Google Gemini API credential configured in n8n
+- Google Gemini API credential configured in n8n
+- PostgreSQL credentials configured in n8n
+- Telegram Bot credentials configured in n8n
 
 ### 1. Clone the repository
 
@@ -200,15 +236,23 @@ http://localhost:5678
 
 Import the three workflow JSON files from the `workflows/` directory.
 
-Configure the required credentials and verify the PostgreSQL connection before executing the workflows.
+Configure the required credentials:
 
-> The workflow exports are provided as project templates. Local credentials and environment-specific settings must be configured separately.
+- PostgreSQL
+- Google Gemini
+- Telegram Bot
+
+Replace environment-specific values, including the Telegram Chat ID placeholder, with your own configuration.
+
+Verify the PostgreSQL connection and Telegram notification settings before executing the workflows.
+
+> The workflow exports are provided as project templates. Credentials and environment-specific settings must be configured separately.
 
 ---
 
 ## Validation and Test Evidence
 
-The project was tested using generated failed-login events.
+The project was tested using generated failed-login events and synthetic demonstration data.
 
 ### Confirmed test scenario
 
@@ -223,8 +267,11 @@ A demonstration test used the source IP `192.168.1.110`.
 | Gemini structured analysis | Successfully processed |
 | PostgreSQL analysis storage | `COMPLETED` |
 | Human review requirement | `true` |
+| Telegram SOC notification | Successfully delivered |
 
 An integrated test also confirmed that Workflow 03 generated and stored an AI analysis linked to alert ID `15`.
+
+A subsequent test confirmed that the sanitized Workflow 03 export could execute successfully with its configured credentials and notification settings.
 
 These tests use synthetic demonstration data and do not represent a real security incident.
 
@@ -238,7 +285,9 @@ Security is an important part of this project.
 
 - Never commit `.env` files or credentials to GitHub.
 - Store Google Gemini API credentials in n8n credentials.
-- Do not hardcode API keys, passwords, or tokens in workflows.
+- Store PostgreSQL credentials securely in n8n.
+- Store Telegram Bot credentials in n8n credentials.
+- Never hardcode API keys, passwords, or bot tokens in workflow exports.
 - Review exported workflow JSON files before publishing.
 - Avoid publishing real security logs, personal information, or sensitive infrastructure details.
 - Use appropriate authentication and network controls before exposing any service publicly.
@@ -258,12 +307,14 @@ The `.gitignore` file excludes common secret and local-environment files. Howeve
 - [x] Workflow 03 - SOC AI Alert Analysis.
 - [x] Brute-force detection testing.
 - [x] Duplicate alert detection testing.
-- [x] Gemini integration.
+- [x] Google Gemini integration.
 - [x] AI analysis storage in PostgreSQL.
-- [x] Technical documentation.
+- [x] Telegram SOC alert notifications.
+- [x] Integrated workflow testing.
+- [x] Workflow technical documentation.
 - [x] GitHub repository publication.
 
-The project demonstrates an end-to-end SOC automation scenario combining event processing, detection logic, incident management, and AI-assisted analysis.
+The project demonstrates an end-to-end SOC automation scenario combining security event processing, detection logic, incident management, AI-assisted analysis, database persistence, and real-time notifications.
 
 ---
 
@@ -277,6 +328,7 @@ Potential extensions include:
 - Improve alert prioritization.
 - Introduce automated reporting.
 - Add more comprehensive integration tests.
+- Implement role-based access control for incident management.
 
 ---
 
