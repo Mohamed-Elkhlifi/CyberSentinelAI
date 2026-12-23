@@ -13,26 +13,32 @@ Built with **n8n, PostgreSQL, Docker, and Google Gemini**, the platform automate
 ## Architecture
 
 ```mermaid
+
 flowchart TD
     A[Security Event] --> B[01 - SOC Event Ingestion]
     B --> C[Validate and Normalize Event]
     C --> D[Store Event in n8n Data Table]
     D --> E[Correlate Failed Logins by Source IP]
     E --> F{Threshold Reached?}
+
     F -->|No| G[No Alert]
     F -->|Yes| H[Check Existing OPEN Alert]
     H --> I{Alert Exists?}
+
     I -->|Yes| J[Prevent Duplicate]
     I -->|No| K[Store Security Alert in PostgreSQL]
+
     K --> L[03 - SOC AI Alert Analysis]
     L --> M[Google Gemini]
     M --> N[Validate Structured AI Response]
     N --> O[Store AI Analysis in PostgreSQL]
     O --> P[Send SOC Alert via Telegram]
-	
-    P[02 - SOC Incident Management] --> Q[Validate Incident Status]
-    Q --> R[Update Alert Status]
-    Q --> S[Generate SOC Summary]
+
+    Q[Manual Incident Management Trigger] --> R[02 - SOC Incident Management]
+    R --> S[Validate Incident Status]
+    S --> T[Update Alert Status]
+    S --> U[Generate SOC Summary]
+
 ```
 
 ### Workflow overview
