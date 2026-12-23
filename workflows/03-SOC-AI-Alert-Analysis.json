@@ -47,7 +47,7 @@
         -544,
         0
       ],
-      "id": "f8ff6992-4cdb-46da-b661-a8f5efb7d7e7",
+      "id": "04a8fb50-763b-4b45-90c6-f2b514ebaea0",
       "name": "When Executed by Another Workflow"
     },
     {
@@ -138,7 +138,7 @@
         -368,
         0
       ],
-      "id": "076a5080-2530-4fb5-b595-8bd7be798f7f",
+      "id": "dfa75e6e-6ecf-4fde-ac2a-d7afea5f8a0d",
       "name": "Validate Alert Input"
     },
     {
@@ -216,7 +216,7 @@
         -192,
         -128
       ],
-      "id": "e0c7b823-e47f-4cef-a2d9-4a1ca664dac2",
+      "id": "2e12de91-f2df-48e2-9a6f-86edcb551ef6",
       "name": "Prepare AI Context"
     },
     {
@@ -244,14 +244,8 @@
         32,
         -128
       ],
-      "id": "8537e36a-1501-46bf-9473-21d3a09d376d",
-      "name": "Message a model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "Y2F7GqMPE33dxpBj",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
+      "id": "18108bef-0d30-4349-b700-25ebd85ea060",
+      "name": "Message a model"
     },
     {
       "parameters": {
@@ -263,7 +257,7 @@
         384,
         -128
       ],
-      "id": "ccf706d5-c518-4efa-a55a-cf487ca04b5c",
+      "id": "3de7768e-5a71-441b-82ae-c0e3c9070cf5",
       "name": "Code – Parse & Validate AI Analysis"
     },
     {
@@ -278,14 +272,8 @@
         832,
         -128
       ],
-      "id": "e8d669a2-61e4-4926-b918-ae1e139c6018",
-      "name": "Execute a SQL query",
-      "credentials": {
-        "postgres": {
-          "id": "KwMP1A0fkMpeq4zc",
-          "name": "Postgres account"
-        }
-      }
+      "id": "05655b8e-a17e-47b0-9b03-657874d6c963",
+      "name": "Execute a SQL query"
     },
     {
       "parameters": {
@@ -301,34 +289,25 @@
         640,
         -288
       ],
-      "id": "f3834407-e467-401e-8719-97202a2f83fd",
-      "name": "Execute a SQL query1",
-      "credentials": {
-        "postgres": {
-          "id": "KwMP1A0fkMpeq4zc",
-          "name": "Postgres account"
-        }
-      }
+      "id": "858b81cf-9bb4-4990-9653-a288ab2d9d67",
+      "name": "Execute a SQL query1"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=\n={{\n'🚨 CYBERSENTINEL AI — SOC ALERT\\n\\n' +\n'━━━━━━━━━━━━━━━━━━\\n' +\n'🔴 RISK: ' + $('Code – Parse & Validate AI Analysis').first().json.risk_assessment + '\\n' +\n'🆔 Alert ID: ' + $('Code – Parse & Validate AI Analysis').first().json.alert_id + '\\n' +\n'━━━━━━━━━━━━━━━━━━\\n\\n' +\n'📋 AI EXPLANATION:\\n' + $('Code – Parse & Validate AI Analysis').first().json.explanation + '\\n\\n' +\n'🔎 POSSIBLE CAUSE:\\n' + $('Code – Parse & Validate AI Analysis').first().json.possible_cause + '\\n\\n' +\n'🛡️ RECOMMENDED ACTIONS:\\n' + $('Code – Parse & Validate AI Analysis').first().json.recommended_actions.map((action, index) => (index + 1) + '. ' + action).join('\\n') + '\\n\\n' +\n'📊 CONFIDENCE: ' + ($('Code – Parse & Validate AI Analysis').first().json.confidence * 100) + '%\\n\\n' +\n'👨‍💻 ANALYZED BY: ' + $('Code – Parse & Validate AI Analysis').first().json.analyzed_by + '\\n\\n' +\n'⚠️ HUMAN REVIEW REQUIRED: ' + ($('Code – Parse & Validate AI Analysis').first().json.human_review_required ? 'YES' : 'NO') + '\\n\\n' +\n'✅ ANALYSIS STATUS: ' + $('Code – Parse & Validate AI Analysis').first().json.analysis_status + '\\n\\n' +\n'CyberSentinel AI | SOC Monitoring'\n}}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -128
+      ],
+      "id": "0068bc33-a30d-4b99-ab3b-bd049f0b8f1a",
+      "name": "Telegram – Send SOC Alert"
     }
   ],
-  "pinData": {
-    "When Executed by Another Workflow": [
-      {
-        "json": {
-          "alert_id": "12",
-          "alert_name": "Brute Force Attack Detected",
-          "severity": "HIGH",
-          "event_type": "failed_login",
-          "source_ip": "192.168.1.90",
-          "total_failed_logins": 10,
-          "threshold": 5,
-          "window_minutes": 5,
-          "description": "Multiple failed login attempts detected",
-          "status": "OPEN"
-        }
-      }
-    ]
-  },
   "connections": {
     "When Executed by Another Workflow": {
       "main": [
@@ -387,6 +366,28 @@
     },
     "Execute a SQL query1": {
       "main": [
+        [
+          {
+            "node": "Telegram – Send SOC Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram – Send SOC Alert": {
+      "main": [
         []
       ]
     }
@@ -396,12 +397,6 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "a4bc6fc9-21b4-4b0a-808e-eb21f47711db",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "1fc0c6c56a2f13b3478a74e84b9ce5ceed733e5451e48c476783e652f4a14b4e"
-  },
   "nodeGroups": [],
-  "id": "Y9jAS9bb0syCnf7P",
   "tags": []
 }

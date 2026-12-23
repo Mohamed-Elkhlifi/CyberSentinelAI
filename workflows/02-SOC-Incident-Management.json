@@ -238,8 +238,7 @@
   },
   "versionId": "e5869927-3ccf-4ac6-bc1a-8943b8a7853e",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "1fc0c6c56a2f13b3478a74e84b9ce5ceed733e5451e48c476783e652f4a14b4e"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
   "id": "mobfLZW40RYhQmBA",
