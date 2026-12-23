@@ -135,22 +135,21 @@ The AI analysis includes:
 
 ```text
 CyberSentinelAI/
-â”‚
-â”œâ”€â”€ docs/
-â”‚   â”œâ”€â”€ Workflow-01-Technical-Documentation.md
-â”‚   â”œâ”€â”€ Workflow-02-Incident-Management-Documentation.md
-â”‚   â””â”€â”€ Workflow-03-AI-Alert-Analysis-Documentation.md
-â”‚
-â”œâ”€â”€ workflows/
-â”‚   â”œâ”€â”€ 01-SOC-Event-Ingestion.json
-â”‚   â”œâ”€â”€ 02-SOC-Incident-Management.json
-â”‚   â””â”€â”€ 03-SOC-AI-Alert-Analysis.json
-â”‚
-â”œâ”€â”€ compose.yml
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
+|
+|-- docs/
+|   |-- Workflow-01-Technical-Documentation.md
+|   |-- Workflow-02-Incident-Management-Documentation.md
+|   |-- Workflow-03-AI-Alert-Analysis-Documentation.md
+|
+|-- workflows/
+|   |-- 01-SOC-Event-Ingestion.json
+|   |-- 02-SOC-Incident-Management.json
+|   |-- 03-SOC-AI-Alert-Analysis.json
+|
+|-- compose.yml
+|-- .gitignore
+|-- README.md
 ```
-
 ---
 
 ## Local Environment and Installation
