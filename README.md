@@ -28,7 +28,8 @@ flowchart TD
     L --> M[Google Gemini]
     M --> N[Validate Structured AI Response]
     N --> O[Store AI Analysis in PostgreSQL]
-
+    O --> P[Send SOC Alert via Telegram]
+	
     P[02 - SOC Incident Management] --> Q[Validate Incident Status]
     Q --> R[Update Alert Status]
     Q --> S[Generate SOC Summary]
